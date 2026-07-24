@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kim Phúc An - Bảng giá vàng</title>
+<style>
+body{margin:0;background:#990000;font-family:Arial,sans-serif;color:#ffd700;overflow:hidden}
+header{position:relative;text-align:center;padding:18px 0}
+h1{margin:0;font-size:64px;line-height:1}
+#clock{position:absolute;right:20px;top:15px;text-align:right;font-size:28px}
+#title{background:#fff;color:#000;font-size:36px;font-weight:bold;padding:10px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{border:2px solid #ffd700;padding:16px;text-align:center;font-size:28px}
+th{background:#b00000;color:#ffd700}
+td:first-child{text-align:left}
+tfoot td{background:#fff;color:#000;font-size:22px}
+#dot{position:fixed;left:0;bottom:0;width:6px;height:6px;background:#990000}
+</style>
+</head>
+<body>
+<header>
+<h1>TIỆM VÀNG<br>KIM PHÚC AN</h1>
+<div id="clock"></div>
+</header>
+<div id="title">BẢNG GIÁ VÀNG</div>
+<table>
+<thead><tr><th>SẢN PHẨM</th><th>MUA VÀO</th><th>BÁN RA</th></tr></thead>
+<tbody id="rows"></tbody>
+<tfoot><tr><td colspan="3">19 Trần Văn Xã, Phường Trảng Dài, TP. Đồng Nai (Chợ Trảng Dài - Đối diện giáo xứ Thái An)</td></tr></tfoot>
+</table>
+<div id="dot"></div>
+<script>
+const CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vTrc95Zi6XgV35p6QX60yOvq-qBnPken9FXRRmbsWwOlt-wOPT4JajBwOkBhfbqth14gjLOF7nkZF_p/pub?gid=991605738&single=true&output=csv";
+async function loadData(){
+ try{
+  const t=await fetch(CSV+"#"+Date.now()).then(r=>r.text());
+  const lines=t.trim().split(/\r?\n/);
+  const tb=document.getElementById("rows");
+  tb.innerHTML="";
+  for(const line of lines){
+    const c=line.split(",");
+    if(c.length<3) continue;
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${c[0].replace(/"/g,"")}</td><td>${(c[1]||"").replace(/"/g,"")}</td><td>${(c[2]||"").replace(/"/g,"")}</td>`;
+    tb.appendChild(tr);
+  }
+ }catch(e){console.log(e);}
+}
+function tick(){
+ const d=new Date();
+ const p=n=>String(n).padStart(2,"0");
+ document.getElementById("clock").innerHTML=
+ `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}<br>${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`;
+}
+setInterval(tick,1000);tick();
+loadData();
+setInterval(loadData,30000);
+setInterval(()=>location.reload(),30000);
+let x=0;setInterval(()=>{x=(x+1)%3;document.getElementById("dot").style.transform=`translateX(${x}px)`;},1000);
+</script>
+</body>
+</html>
